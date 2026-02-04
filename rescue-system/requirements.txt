@@ -1,0 +1,6 @@
+flask
+spacy
+geopy
+scraper
+all are python modules
+

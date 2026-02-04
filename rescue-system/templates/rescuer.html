@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Field Dispatch</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        margin: 0;
+        font-family: "Rajdhani", sans-serif;
+        background: #050505;
+        color: white;
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)),
+          url("https://images.unsplash.com/photo-1588611910693-e40915f01968?q=80&w=2070");
+        background-size: cover;
+        background-attachment: fixed;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .mission-card {
+        background: rgba(10, 10, 12, 0.85);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-left: 4px solid #555;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        animation: slideUp 0.5s ease-out;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .mission-card.CRITICAL {
+        border-left-color: #e71d36;
+      }
+      .btn {
+        padding: 15px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .btn-accept {
+        background: linear-gradient(90deg, #ff9f1c, #ff7e00);
+        color: black;
+      }
+      .btn-resolve {
+        background: linear-gradient(90deg, #2ec4b6, #20a499);
+        color: black;
+      }
+      .btn-map {
+        background: transparent;
+        border: 1px solid #444;
+        color: #aaa;
+        text-decoration: none;
+      }
+      .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 15px;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header
+        style="
+          padding: 20px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          margin-bottom: 30px;
+          display: flex;
+          justify-content: space-between;
+        "
+      >
+        <h1 style="margin: 0; font-size: 2rem">UNIT DISPATCH</h1>
+        <span
+          style="
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 4px;
+            color: #ff9f1c;
+          "
+          >UNIT-ALPHA</span
+        >
+      </header>
+      <div id="task-list"></div>
+    </div>
+    <script>
+      async function fetchTasks() {
+        try {
+          const res = await fetch("/api/reports");
+          const reports = await res.json();
+          const container = document.getElementById("task-list");
+          const active = reports.filter((r) => r.status !== "Resolved");
+          container.innerHTML = active.length
+            ? ""
+            : '<p style="text-align:center;">No active threats.</p>';
+          active.forEach((r) => {
+            const btnClass =
+              r.status === "Pending" ? "btn-accept" : "btn-resolve";
+            const btnText =
+              r.status === "Pending" ? "ACCEPT MISSION" : "MARK SECURE";
+            const nextStatus =
+              r.status === "Pending" ? "Dispatched" : "Resolved";
+            container.innerHTML += `
+                        <div class="mission-card ${r.urgency}">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <span style="background:rgba(231,29,54,0.2); color:#e71d36; padding:4px 8px; border-radius:4px; font-weight:bold;">${r.urgency}</span>
+                                <small style="color:#888;">${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}</small>
+                            </div>
+                            <p style="font-size:1.1rem; color:#ddd;">"${r.message}"</p>
+                            <div style="color:#ff9f1c; margin-top:10px;"><i class="fas fa-tag"></i> ${r.team}</div>
+                            <div class="action-grid">
+                                <a href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}" target="_blank" class="btn btn-map">NAV</a>
+                                <button onclick="updateTask(${r.id}, '${nextStatus}')" class="btn ${btnClass}">${btnText}</button>
+                            </div>
+                        </div>`;
+          });
+        } catch (e) {}
+      }
+      async function updateTask(id, status) {
+        await fetch("/api/update_status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status }),
+        });
+        fetchTasks();
+      }
+      setInterval(fetchTasks, 3000);
+      fetchTasks();
+    </script>
+  </body>
+</html>

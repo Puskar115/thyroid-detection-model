@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Rescue OS | Uplink</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="manifest" href="/static/manifest.json" />
+    <meta name="theme-color" content="#000000" />
+  </head>
+  <body class="user-mode">
+    <div class="scan-overlay"></div>
+
+    <div class="container">
+      <div class="app-header">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <i
+            class="fas fa-shield-halved"
+            style="font-size: 1.8rem; color: #ff4b4b"
+          ></i>
+          <div>
+            <h1 class="app-title">
+              RESCUE<span style="font-weight: 300; opacity: 0.7">OS</span>
+            </h1>
+            <span
+              style="
+                font-size: 0.7rem;
+                color: #aaa;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+              "
+              >Secure Uplink V2.4</span
+            >
+          </div>
+        </div>
+        <div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.5)">
+          <i class="fas fa-wifi"></i> 5G
+        </div>
+      </div>
+
+      <div id="status-box" class="status-pill">
+        <div class="status-dot"></div>
+        <div style="flex: 1">
+          <div
+            style="
+              font-size: 0.7rem;
+              color: #aaa;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+            "
+          >
+            System Status
+          </div>
+          <div id="status-text" style="font-weight: 600; color: white">
+            Standby - GPS Searching
+          </div>
+        </div>
+        <i class="fas fa-satellite-dish fa-spin" style="color: #666"></i>
+      </div>
+
+      <div class="glass-card">
+        <label
+          style="
+            display: block;
+            color: #0a84ff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+          "
+          >SITUATION REPORT</label
+        >
+
+        <textarea
+          id="message"
+          rows="4"
+          placeholder="Describe emergency or speak..."
+        ></textarea>
+
+        <div style="height: 15px"></div>
+        <div class="action-dock">
+          <button
+            type="button"
+            class="dock-btn"
+            onclick="document.getElementById('photo-input').click()"
+          >
+            <i class="fas fa-camera"></i>
+          </button>
+          <button type="button" class="dock-btn" onclick="openCamera()">
+            <i class="fas fa-video"></i>
+          </button>
+          <button
+            type="button"
+            id="record-btn"
+            class="dock-btn"
+            onclick="toggleRecording()"
+          >
+            <i class="fas fa-microphone"></i>
+          </button>
+        </div>
+
+        <div
+          id="media-preview"
+          style="
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #32d74b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 10px">
+            <i class="fas fa-paperclip" style="color: #32d74b"></i>
+            <span
+              id="preview-text"
+              style="font-size: 0.8rem; color: #ddd"
+            ></span>
+          </div>
+          <button
+            onclick="clearMedia()"
+            style="background: none; border: none; color: #aaa; cursor: pointer"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <p
+          id="recording-status"
+          style="
+            display: none;
+            color: #ff4b4b;
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 10px;
+          "
+        >
+          <i class="fas fa-circle-dot fa-beat"></i> Recording Audio...
+        </p>
+      </div>
+
+      <div class="sos-wrapper">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <button id="sos-btn" onclick="sendSOS()">SOS</button>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 30px">
+        <button onclick="sendSMS()" class="fallback-btn">
+          <i class="fas fa-comment-sms"></i> NO INTERNET? SEND SMS
+        </button>
+      </div>
+
+      <div
+        id="survival-card"
+        class="glass-card survival-card"
+        style="display: none"
+      >
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+          "
+        >
+          <div
+            style="
+              background: rgba(50, 215, 75, 0.2);
+              padding: 10px;
+              border-radius: 12px;
+              color: #32d74b;
+            "
+          >
+            <i class="fas fa-user-md"></i>
+          </div>
+          <div>
+            <h3
+              id="tip-title"
+              style="margin: 0; font-size: 1.1rem; color: white"
+            >
+              AI Protocol
+            </h3>
+            <small style="color: #32d74b">Advice Loaded</small>
+          </div>
+        </div>
+        <p
+          id="tip-body"
+          style="line-height: 1.6; color: #ccc; margin: 0; font-size: 0.95rem"
+        ></p>
+      </div>
+
+      <button
+        id="beacon-btn"
+        class="glass-card hidden"
+        style="
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          cursor: pointer;
+          color: white;
+          font-weight: 700;
+        "
+      >
+        <i class="fas fa-bullhorn"></i> ACTIVATE BEACON
+      </button>
+
+      <input
+        type="file"
+        id="photo-input"
+        accept="image/*"
+        capture="environment"
+        style="display: none"
+        onchange="handlePhotoSelect()"
+      />
+
+      <div id="camera-container">
+        <video id="live-video" autoplay playsinline></video>
+        <div class="hud-frame"></div>
+
+        <button
+          onclick="closeCamera()"
+          style="
+            position: absolute;
+            top: 30px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            z-index: 2002;
+            cursor: pointer;
+          "
+        >
+          <i class="fas fa-times"></i>
+        </button>
+
+        <div
+          style="
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            z-index: 2002;
+          "
+        >
+          <button
+            id="cam-record-btn"
+            onclick="startRecording()"
+            style="
+              width: 72px;
+              height: 72px;
+              border-radius: 50%;
+              border: 4px solid white;
+              background: transparent;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <div
+              style="
+                width: 56px;
+                height: 56px;
+                background: #ff3b30;
+                border-radius: 50%;
+              "
+            ></div>
+          </button>
+          <button
+            id="cam-stop-btn"
+            onclick="stopRecording()"
+            style="
+              display: none;
+              padding: 12px 30px;
+              background: #ff3b30;
+              color: white;
+              border: none;
+              border-radius: 30px;
+              font-weight: 600;
+            "
+          >
+            STOP
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/static/sw.js");
+      }
+
+      // UI Hook for status visuals
+      const baseUpdate = updateStatus;
+      updateStatus = function (txt, col) {
+        baseUpdate(txt, col);
+        document.getElementById("status-text").innerText = txt;
+        const dot = document.querySelector(".status-dot");
+
+        if (col === "#00ff00") {
+          dot.style.background = "#32d74b";
+          dot.style.boxShadow = "0 0 10px #32d74b";
+          document.getElementById("status-box").style.borderColor = "#32d74b";
+          document.querySelector(".fa-satellite-dish").style.color = "#32d74b";
+          document.querySelector(".fa-satellite-dish").style.animation = "none";
+        }
+      };
+    </script>
+  </body>
+</html>
